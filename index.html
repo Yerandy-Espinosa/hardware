@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Recomendación de Hardware - Teknoservice</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos personalizados para complementar Tailwind */
+        :root {
+            --ts-green: #00a859;
+            --ts-green-dark: #008a48;
+            --text-primary: #1f2937; /* gray-800 */
+            --text-secondary: #6b7280; /* gray-500 */
+            --bg-start: #ffffff;
+            --bg-end: #f9fafb; /* gray-50 */
+            --card-bg: #ffffff;
+            --card-border: #e5e7eb; /* gray-200 */
+            --input-bg: #f9fafb;
+        }
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            background-color: var(--bg-start);
+            background-image: linear-gradient(180deg, var(--bg-start), var(--bg-end));
+            background-attachment: fixed;
+        }
+        .ts-logo {
+            background-color: var(--ts-green);
+            color: white;
+            font-weight: 700;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0.5rem; /* rounded-lg */
+        }
+        .btn-primary {
+            background-color: var(--ts-green);
+            color: white;
+            transition: background-color 0.2s;
+        }
+        .btn-primary:hover {
+            background-color: var(--ts-green-dark);
+        }
+        .btn-secondary {
+            background-color: var(--card-bg);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            transition: background-color 0.2s;
+        }
+        .btn-secondary:hover {
+            background-color: #f9fafb;
+            border-color: #d1d5db;
+        }
+        /* Foco visible para accesibilidad */
+        select:focus, button:focus, textarea:focus {
+            outline: 2px solid transparent;
+            outline-offset: 2px;
+            box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.5);
+        }
+        /* Mejora visual de los selects */
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%236b7280' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+            padding-right: 2.5rem;
+        }
+        /* Estilo para el prompt de IA */
+        #aiPromptOutput {
+            background-color: var(--input-bg);
+            border-color: var(--card-border);
+            color: var(--text-secondary);
+            font-family: monospace;
+            min-height: 120px;
+        }
+    </style>
+</head>
+<body class="text-text-primary">
+
+    <div class="container mx-auto p-4 sm:p-6 lg:p-8 max-w-7xl">
+
+        <!-- HEADER -->
+        <header class="flex justify-between items-center mb-8 pb-4 border-b border-card-border">
+            <div class="flex items-center gap-4">
+                <div class="ts-logo">TS</div>
+                <h1 class="text-2xl sm:text-3xl font-bold text-text-primary">Recomendador de Hardware</h1>
+            </div>
+            <button id="btnReset" class="hidden sm:inline-block px-4 py-2 rounded-xl btn-secondary font-semibold">Reiniciar</button>
+        </header>
+
+        <main>
+            <!-- CUESTIONARIO -->
+            <section id="cuestionario" class="bg-card-bg border border-card-border p-4 sm:p-6 rounded-2xl shadow-lg mb-8">
+                <h2 class="text-2xl font-bold mb-6 px-2 sm:px-4 text-text-primary">1. Cuestionario</h2>
+                <form id="recommendationForm" class="space-y-8">
+                    
+                    <!-- Grupo: Uso Principal -->
+                    <div class="p-4 sm:p-6 rounded-xl bg-input-bg border border-card-border">
+                        <h3 class="font-bold text-text-primary text-lg mb-4">Uso Principal</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                            <div>
+                                <label for="escenario" class="block text-sm font-medium text-text-secondary mb-1">Escenario</label>
+                                <select id="escenario" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Oficina</option><option>Educación</option><option>Atención al público / Kiosko</option><option>Ingeniería / Diseño</option><option>Movilidad</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="perfilUso" class="block text-sm font-medium text-text-secondary mb-1">Perfil de uso</label>
+                                <select id="perfilUso" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Básico</option><option>Medio</option><option>Avanzado (CAD/BIM/3D)</option><option>Movilidad</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="presupuesto" class="block text-sm font-medium text-text-secondary mb-1">Presupuesto</label>
+                                <select id="presupuesto" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Económico</option><option>Medio</option><option>Premium</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="vidaUtil" class="block text-sm font-medium text-text-secondary mb-1">Vida útil objetivo</label>
+                                <select id="vidaUtil" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>3 años</option><option>5 años</option><option>7+ años</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grupo: Entorno y Formato Físico -->
+                    <div class="p-4 sm:p-6 rounded-xl bg-input-bg border border-card-border">
+                        <h3 class="font-bold text-text-primary text-lg mb-4">Entorno y Formato Físico</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                            <div>
+                                <label for="cableado" class="block text-sm font-medium text-text-secondary mb-1">Cableado visible mínimo</label>
+                                <select id="cableado" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="espacio" class="block text-sm font-medium text-text-secondary mb-1">Espacio reducido</label>
+                                <select id="espacio" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="silencio" class="block text-sm font-medium text-text-secondary mb-1">Silencio/ruido bajo</label>
+                                <select id="silencio" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="exposicion" class="block text-sm font-medium text-text-secondary mb-1">Exposición</label>
+                                <select id="exposicion" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Ninguna</option><option>Moderada (polvo)</option><option>Alta (polvo + salpicaduras)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="montaje" class="block text-sm font-medium text-text-secondary mb-1">Montaje</label>
+                                <select id="montaje" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sobremesa</option><option>Soporte VESA/Pared</option><option>Debajo de mesa</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grupo: Pantalla e Interacción -->
+                    <div class="p-4 sm:p-6 rounded-xl bg-input-bg border border-card-border">
+                        <h3 class="font-bold text-text-primary text-lg mb-4">Pantalla e Interacción</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                            <div>
+                                <label for="tactil" class="block text-sm font-medium text-text-secondary mb-1">Pantalla táctil</label>
+                                <select id="tactil" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>Opcional</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="tamanoPantalla" class="block text-sm font-medium text-text-secondary mb-1">Tamaño mínimo pantalla</label>
+                                <select id="tamanoPantalla" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>21.5"</option><option>23-24"</option><option>27"</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="brillo" class="block text-sm font-medium text-text-secondary mb-1">Alto brillo / antirreflejo</label>
+                                <select id="brillo" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="resolucion" class="block text-sm font-medium text-text-secondary mb-1">Resolución mínima</label>
+                                <select id="resolucion" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>FHD</option><option>QHD</option><option>4K</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="webcam" class="block text-sm font-medium text-text-secondary mb-1">Webcam/mic integrados</label>
+                                <select id="webcam" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grupo: Conectividad -->
+                    <div class="p-4 sm:p-6 rounded-xl bg-input-bg border border-card-border">
+                        <h3 class="font-bold text-text-primary text-lg mb-4">Conectividad</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                            <div>
+                                <label for="conectividad" class="block text-sm font-medium text-text-secondary mb-1">Conectividad</label>
+                                <select id="conectividad" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Ethernet</option><option>Wi-Fi</option><option>Ambas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="lte" class="block text-sm font-medium text-text-secondary mb-1">LTE/5G requerido</label>
+                                <select id="lte" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="legacy" class="block text-sm font-medium text-text-secondary mb-1">Puertos legacy</label>
+                                <select id="legacy" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Ninguno</option><option>RS-232</option><option>VGA</option><option>RJ-11</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="bluetooth" class="block text-sm font-medium text-text-secondary mb-1">Bluetooth periféricos</label>
+                                <select id="bluetooth" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="poe" class="block text-sm font-medium text-text-secondary mb-1">Alimentación PoE</label>
+                                <select id="poe" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grupo: Rendimiento -->
+                    <div class="p-4 sm:p-6 rounded-xl bg-input-bg border border-card-border">
+                        <h3 class="font-bold text-text-primary text-lg mb-4">Rendimiento</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                            <div>
+                                <label for="cpu" class="block text-sm font-medium text-text-secondary mb-1">Nivel de CPU</label>
+                                <select id="cpu" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Entrada</option><option>Medio</option><option>Alto</option><option>Workstation</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ram" class="block text-sm font-medium text-text-secondary mb-1">RAM mínima</label>
+                                <select id="ram" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>8 GB</option><option>16 GB</option><option>32 GB</option><option>64+ GB</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="almacenamiento" class="block text-sm font-medium text-text-secondary mb-1">Almacenamiento</label>
+                                <select id="almacenamiento" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>SSD 256</option><option>SSD 512</option><option>SSD 1TB</option><option>NVMe</option><option>RAID/Redundancia</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="gpu" class="block text-sm font-medium text-text-secondary mb-1">Gráfica</label>
+                                <select id="gpu" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Integrada</option><option>Profesional</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grupo: Gestión, Seguridad y Certificaciones -->
+                    <div class="p-4 sm:p-6 rounded-xl bg-input-bg border border-card-border">
+                        <h3 class="font-bold text-text-primary text-lg mb-4">Gestión, Seguridad y Certificaciones</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                            <div>
+                                <label for="gestion" class="block text-sm font-medium text-text-secondary mb-1">Gestionabilidad</label>
+                                <select id="gestion" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Intel vPro</option><option>AMD DASH</option><option>MDM (Intune)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="seguridad" class="block text-sm font-medium text-text-secondary mb-1">Seguridad</label>
+                                <select id="seguridad" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>TPM/Smartcard</option><option>Lector huella</option><option>Kensington</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="certificaciones" class="block text-sm font-medium text-text-secondary mb-1">Certificaciones</label>
+                                <select id="certificaciones" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Energy Star/EPEAT</option><option>ISV (CAD/BIM)</option><option>IP (kioskos)</option><option>MIL-STD (rugged)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="sostenibilidad" class="block text-sm font-medium text-text-secondary mb-1">Sostenibilidad</label>
+                                <select id="sostenibilidad" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Bajo consumo</option><option>Reciclaje/eco</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Grupo: Soporte y Logística -->
+                    <div class="p-4 sm:p-6 rounded-xl bg-input-bg border border-card-border">
+                        <h3 class="font-bold text-text-primary text-lg mb-4">Soporte y Logística</h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-6">
+                            <div>
+                                <label for="garantia" class="block text-sm font-medium text-text-secondary mb-1">Garantía/SLA</label>
+                                <select id="garantia" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>3 años carry-in</option><option>3 años onsite</option><option>5 años onsite</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="proveedor" class="block text-sm font-medium text-text-secondary mb-1">Proveedor preferido</label>
+                                <select id="proveedor" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Indiferente</option><option>OEM</option><option>ODM Teknoservice</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="personalizacion" class="block text-sm font-medium text-text-secondary mb-1">Personalización (logo/imagen)</label>
+                                <select id="personalizacion" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="ergonomia" class="block text-sm font-medium text-text-secondary mb-1">Ergonomía (brazo/altura)</label>
+                                <select id="ergonomia" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Sí</option><option>No</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="perifericos" class="block text-sm font-medium text-text-secondary mb-1">Periféricos</label>
+                                <select id="perifericos" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>Teclado/ratón inalámbricos</option><option>Lector código barras</option><option>NFC</option><option>Impresora térmica</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="volumen" class="block text-sm font-medium text-text-secondary mb-1">Volumen de compra</label>
+                                <select id="volumen" class="w-full sm:w-44 bg-white border-card-border text-text-primary rounded-lg shadow-sm focus:border-ts-green focus:ring-ts-green">
+                                    <option>No especificado</option><option>&lt;50</option><option>50-200</option><option>&gt;200</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- BARRA DE ACCIONES -->
+            <div class="flex flex-col sm:flex-row gap-4 items-center justify-center my-10">
+                <button id="btnRecomendar" class="w-full sm:w-auto text-lg font-bold py-3 px-8 rounded-xl btn-primary shadow-lg shadow-green-500/20">Ver recomendación</button>
+                <button id="btnReset2" class="w-full sm:w-auto py-3 px-6 rounded-xl btn-secondary font-semibold">Reiniciar</button>
+            </div>
+
+            <!-- SECCIÓN RECOMENDACIÓN -->
+            <section id="recomendacion" class="bg-card-bg border border-card-border p-6 sm:p-8 rounded-2xl shadow-lg mb-8">
+                <h2 class="text-2xl font-bold mb-6 border-b pb-4 border-card-border text-text-primary">2. Propuesta de Configuración</h2>
+                <div id="resultado">
+                    <!-- El resultado de la recomendación se insertará aquí -->
+                </div>
+            </section>
+
+            <!-- SECCIÓN PROMPT IA -->
+            <section id="aiPromptSection" class="bg-card-bg border border-card-border p-6 sm:p-8 rounded-2xl shadow-lg">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-text-primary">3. Prompt para IA (Asistente de compras)</h2>
+                    <button id="btnCopyPrompt" class="px-4 py-2 rounded-xl btn-secondary font-semibold">Copiar Prompt</button>
+                </div>
+                <p class="text-sm text-text-secondary mb-4">Copia este texto y pégalo en un asistente de IA (como ChatGPT, Gemini, etc.) para obtener sugerencias de proveedores o modelos específicos.</p>
+                <textarea id="aiPromptOutput" readonly class="w-full p-4 border rounded-lg focus:ring-ts-green"></textarea>
+            </section>
+
+        </main>
+    </div>
+
+<script>
+// IIFE para encapsular la lógica y evitar polución del scope global
+(() => {
+    /**
+     * Función principal que se ejecuta al cargar la página.
+     * Configura los event listeners y realiza la primera recomendación.
+     */
+    function init() {
+        const form = document.getElementById('recommendationForm');
+        if (!form) {
+            console.error('El formulario #recommendationForm no existe.');
+            return;
+        }
+
+        // Event listener para cualquier cambio en los selects del formulario
+        form.addEventListener('change', handleFormChange);
+
+        // Listeners para los botones
+        const btnRecomendar = document.getElementById('btnRecomendar');
+        if (btnRecomendar) btnRecomendar.addEventListener('click', handleFormChange);
+
+        const btnReset = document.getElementById('btnReset');
+        if (btnReset) btnReset.addEventListener('click', resetForm);
+
+        const btnReset2 = document.getElementById('btnReset2');
+        if (btnReset2) btnReset2.addEventListener('click', resetForm);
+        
+        const btnCopyPrompt = document.getElementById('btnCopyPrompt');
+        if (btnCopyPrompt) btnCopyPrompt.addEventListener('click', copyAIPrompt);
+
+        // Generar la recomendación inicial al cargar la página
+        generateAndRenderRecommendation();
+    }
+
+    /**
+     * Maneja los eventos de cambio en el formulario o click en el botón principal.
+     * Previene el comportamiento por defecto y lanza la recomendación.
+     * @param {Event} event - El evento que disparó la función.
+     */
+    function handleFormChange(event) {
+        if (event) event.preventDefault();
+        generateAndRenderRecommendation();
+    }
+
+    /**
+     * Recoge los valores del formulario.
+     * @returns {Object} Un objeto con los valores de todos los selects.
+     */
+    function getFormValues() {
+        const ids = [
+            'escenario', 'perfilUso', 'presupuesto', 'vidaUtil', 'cableado', 'espacio',
+            'silencio', 'exposicion', 'montaje', 'tactil', 'tamanoPantalla', 'brillo',
+            'resolucion', 'webcam', 'conectividad', 'lte', 'legacy', 'bluetooth', 'poe',
+            'cpu', 'ram', 'almacenamiento', 'gpu', 'gestion', 'seguridad', 'certificaciones',
+            'sostenibilidad', 'garantia', 'proveedor', 'personalizacion', 'ergonomia',
+            'perifericos', 'volumen'
+        ];
+        const values = {};
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            values[id] = el ? el.value : 'No especificado';
+        });
+        return values;
+    }
+
+    /**
+     * Lógica principal para generar la recomendación basada en las reglas de negocio.
+     * @param {Object} values - Los valores actuales del formulario.
+     * @returns {Object} Un objeto con la configuración recomendada y la justificación.
+     */
+    function generateRecommendation(values) {
+        // 1. Valores base (si nada está especificado)
+        let rec = {
+            dispositivo: 'Sobremesa SFF',
+            cpu: 'Intel Core i5 / Ryzen 5',
+            ram: '16 GB',
+            almacenamiento: 'SSD NVMe 512 GB',
+            gpu: 'Integrada',
+            pantalla: 'FHD 23-24"',
+            proveedor: 'ODM Teknoservice',
+            garantia: '3 años',
+            extras: new Set(),
+            justificacion: new Set(['Configuración base equilibrada.'])
+        };
+
+        // Helper para añadir extras y justificación
+        const addExtra = (text) => rec.extras.add(text);
+        const addJustificacion = (text) => rec.justificacion.add(text);
+
+        // 2. Reglas por escenario (alta prioridad)
+        if (values.escenario !== 'No especificado') {
+            addJustificacion(`Escenario: ${values.escenario}.`);
+            switch (values.escenario) {
+                case 'Educación':
+                    rec.dispositivo = 'Sobremesa SFF o AIO';
+                    rec.cpu = 'Intel Core i3 / Ryzen 3';
+                    rec.ram = '8 GB';
+                    rec.almacenamiento = 'SSD 256 GB';
+                    addExtra('Robustez básica');
+                    if (values.silencio === 'Sí') addExtra('Baja sonoridad');
+                    break;
+                case 'Oficina':
+                    rec.dispositivo = 'Mini PC SFF o Torre compacta';
+                    break;
+                case 'Atención al público / Kiosko':
+                    rec.dispositivo = 'AIO Táctil o Kiosko sellado';
+                    rec.pantalla = 'FHD Táctil';
+                    addExtra('Montaje VESA/Pared');
+                    if (values.exposicion === 'Alta (polvo + salpicaduras)') {
+                        addExtra('Certificación IP54+');
+                    }
+                    break;
+                case 'Ingeniería / Diseño':
+                    rec.dispositivo = 'Workstation Torre';
+                    rec.cpu = 'Intel Core i7 / Ryzen 7 o superior';
+                    rec.ram = '32 GB';
+                    rec.almacenamiento = 'NVMe 1 TB';
+                    rec.gpu = 'Profesional (NVIDIA RTX A-Series)';
+                    rec.garantia = '5 años';
+                    if (values.certificaciones === 'ISV (CAD/BIM)') {
+                        rec.proveedor = 'OEM con drivers certificados';
+                    }
+                    break;
+                case 'Movilidad':
+                    rec.dispositivo = 'Ultrabook <1.3 kg';
+                    rec.pantalla = '13-14" FHD Antirreflejo';
+                    rec.ram = '16 GB';
+                    rec.almacenamiento = 'SSD 512 GB';
+                    addExtra('Batería >10h');
+                    addExtra('USB-C Power Delivery');
+                    if (values.tactil === 'Sí') rec.dispositivo = 'Convertible 2-en-1';
+                    break;
+            }
+        }
+
+        // 3. Reglas por perfil de uso
+        if (values.perfilUso !== 'No especificado') {
+            addJustificacion(`Perfil de uso: ${values.perfilUso}.`);
+            switch (values.perfilUso) {
+                case 'Básico':
+                    rec.cpu = 'Intel Core i3 / Ryzen 3';
+                    rec.ram = '8 GB';
+                    rec.almacenamiento = 'SSD 256 GB';
+                    break;
+                case 'Medio':
+                    rec.cpu = 'Intel Core i5 / Ryzen 5';
+                    rec.ram = '16 GB';
+                    rec.almacenamiento = 'SSD 512 GB';
+                    break;
+                case 'Avanzado (CAD/BIM/3D)':
+                    rec.dispositivo = 'Workstation';
+                    rec.cpu = 'Intel Core i7 / Ryzen 7';
+                    rec.ram = '32 GB';
+                    rec.almacenamiento = 'NVMe 1 TB';
+                    rec.gpu = 'Profesional';
+                    break;
+                case 'Movilidad':
+                    if (!rec.dispositivo.toLowerCase().includes('ultrabook') && !rec.dispositivo.toLowerCase().includes('convertible')) {
+                        rec.dispositivo = 'Ultrabook';
+                        rec.pantalla = '13-14" FHD';
+                        addExtra('Batería >10h');
+                    }
+                    break;
+            }
+        }
+        
+        // 4. Reglas por presupuesto
+        if (values.presupuesto !== 'No especificado') {
+            addJustificacion(`Presupuesto: ${values.presupuesto}.`);
+            switch (values.presupuesto) {
+                case 'Económico':
+                    if (rec.cpu.includes('i5')) rec.cpu = 'Intel Core i3 / Ryzen 3';
+                    if (rec.ram === '16 GB') rec.ram = '8 GB';
+                    if (rec.almacenamiento.includes('512')) rec.almacenamiento = 'SSD 256 GB';
+                    break;
+                case 'Premium':
+                    rec.almacenamiento = 'NVMe 1 TB';
+                    if (rec.ram === '16 GB') rec.ram = '32 GB';
+                    if (rec.ram === '8 GB') rec.ram = '16 GB';
+                    rec.garantia = '5 años';
+                    break;
+            }
+        }
+
+        // 5. Reglas por vida útil
+        if (values.vidaUtil !== 'No especificado') {
+            addJustificacion(`Vida útil: ${values.vidaUtil}.`);
+            if (values.vidaUtil === '7+ años') {
+                rec.garantia = '5 años';
+                rec.ram = rec.ram === '8 GB' ? '16 GB' : rec.ram;
+                rec.almacenamiento = rec.almacenamiento.includes('256') ? 'NVMe 512 GB' : rec.almacenamiento;
+            }
+            if (values.vidaUtil === '5 años' && rec.ram === '8 GB') {
+                rec.ram = '16 GB';
+                rec.almacenamiento = rec.almacenamiento.includes('256') ? 'NVMe 512 GB' : rec.almacenamiento;
+            }
+        }
+
+        // 6. Reglas de entorno y estética (añaden extras)
+        if (values.cableado === 'Sí') {
+            addExtra('Periféricos inalámbricos');
+            if (!rec.dispositivo.includes('AIO')) {
+                rec.dispositivo = 'Mini PC con montaje VESA';
+                addJustificacion('Cableado mínimo favorece Mini PC o AIO.');
+            }
+        }
+        if (values.espacio === 'Sí' && !rec.dispositivo.includes('Workstation')) {
+            rec.dispositivo = 'Mini PC / AIO';
+            addJustificacion('Espacio reducido prioriza formatos compactos.');
+        }
+        if (values.silencio === 'Sí') addExtra('Baja sonoridad / fanless si es posible');
+        if (values.exposicion === 'Moderada (polvo)') addExtra('Chasis con filtros de polvo');
+        if (values.exposicion === 'Alta (polvo + salpicaduras)') addExtra('Chasis sellado IP54+');
+        if (values.montaje === 'Soporte VESA/Pared' || values.montaje === 'Debajo de mesa') addExtra(`Montaje ${values.montaje}`);
+
+        // 7. Pantalla e interacción
+        if (values.tactil === 'Sí') {
+            rec.pantalla += ' Táctil';
+            if (rec.dispositivo.toLowerCase().includes('ultrabook')) rec.dispositivo = 'Convertible 2-en-1';
+        }
+        if (values.tamanoPantalla !== 'No especificado') rec.pantalla = `${values.tamanoPantalla.replace('-', '–')} ${rec.pantalla.split(' ').slice(1).join(' ')}`;
+        if (values.resolucion === 'QHD' || values.resolucion === '4K') rec.pantalla = `${rec.pantalla.split(' ')[0]} ${values.resolucion}`;
+        if (values.brillo === 'Sí') addExtra('Panel alto brillo/antirreflejo');
+        if (values.webcam === 'Sí') addExtra('Webcam/mic integrados');
+
+        // 8. Conectividad
+        if (values.conectividad === 'Ambas') addExtra('Ethernet + Wi-Fi');
+        if (values.lte === 'Sí') addExtra('LTE/5G eSIM');
+        if (values.legacy !== 'No especificado' && values.legacy !== 'Ninguno') addExtra(`Puerto ${values.legacy} (nativo o dock)`);
+        if (values.bluetooth === 'Sí') addExtra('Bluetooth para periféricos');
+        if (values.poe === 'Sí') addExtra('Compatibilidad PoE');
+
+        // 9. Rendimiento y almacenamiento (override de usuario)
+        const ramLevels = ['8 GB', '16 GB', '32 GB', '64+ GB'];
+        const currentRamIndex = ramLevels.indexOf(rec.ram);
+        const selectedRamIndex = ramLevels.indexOf(values.ram);
+        if (selectedRamIndex > currentRamIndex) rec.ram = values.ram;
+
+        if (values.cpu !== 'No especificado') {
+            const cpuMap = { 'Entrada': 'i3/R3', 'Medio': 'i5/R5', 'Alto': 'i7/R7', 'Workstation': 'Xeon/Threadripper' };
+            rec.cpu = `Intel Core ${cpuMap[values.cpu]} / AMD Ryzen ${cpuMap[values.cpu].split('/')[1]}`;
+        }
+        if (values.almacenamiento !== 'No especificado') rec.almacenamiento = values.almacenamiento;
+        if (values.gpu !== 'No especificado') rec.gpu = values.gpu;
+
+        // 10. Gestión, seguridad y certificaciones
+        if (values.gestion !== 'No especificado') addExtra(`Gestionabilidad ${values.gestion}`);
+        if (values.seguridad !== 'No especificado') addExtra(`Seguridad: ${values.seguridad}`);
+        if (values.certificaciones === 'ISV (CAD/BIM)') {
+            rec.proveedor = 'OEM con drivers certificados';
+            rec.gpu = 'Profesional';
+            addJustificacion('Certificación ISV requiere GPU Profesional y proveedor OEM.');
+        }
+        if (values.certificaciones === 'IP (kioskos)') addExtra('Certificación IP');
+        if (values.certificaciones === 'MIL-STD (rugged)') addExtra('Chasis MIL-STD');
+
+        // 11. Mantenimiento y proveedor
+        if (values.garantia === '5 años onsite') rec.garantia = '5 años';
+        else if (values.garantia.includes('3 años')) rec.garantia = '3 años';
+        
+        const isHighVolume = values.volumen === '50-200' || values.volumen === '>200';
+        if (isHighVolume && values.certificaciones !== 'ISV (CAD/BIM)') {
+            rec.proveedor = 'ODM Teknoservice';
+            addJustificacion('Alto volumen favorece ODM para optimización de costes.');
+        } else if (values.proveedor === 'OEM') {
+            rec.proveedor = 'OEM (HP/Dell/Lenovo)';
+        } else if (values.proveedor === 'ODM Teknoservice') {
+            rec.proveedor = 'ODM Teknoservice';
+        }
+
+        // 12. Mínimos sensatos (final check)
+        const isMediumContext = values.perfilUso === 'Medio' || values.vidaUtil === '5 años' || values.presupuesto === 'Medio';
+        if (rec.ram === '8 GB' && isMediumContext) rec.ram = '16 GB';
+        if (rec.almacenamiento.includes('256') && isMediumContext) rec.almacenamiento = 'NVMe 512 GB';
+
+        // Formateo final
+        if (rec.justificacion.size === 1 && rec.justificacion.has('Configuración base equilibrada.')) {
+            rec.justificacion = 'Propuesta genérica basada en los requisitos más comunes. Especifique más criterios para afinar la recomendación.';
+        } else {
+            rec.justificacion = 'Propuesta basada en: ' + Array.from(rec.justificacion).join(' ');
+        }
+        
+        return rec;
+    }
+
+    /**
+     * Renderiza la recomendación en el DOM.
+     * @param {Object} rec - El objeto de recomendación.
+     */
+    function renderRecommendation(rec) {
+        const resultadoDiv = document.getElementById('resultado');
+        if (!resultadoDiv) return;
+
+        const extrasString = rec.extras.size > 0 ? Array.from(rec.extras).join(' · ') : '—';
+
+        const html = `
+            <dl class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-8">
+                <div class="col-span-2 sm:col-span-1">
+                    <dt class="text-sm font-medium text-text-secondary">Dispositivo</dt>
+                    <dd class="mt-1 text-lg font-semibold text-text-primary">${rec.dispositivo}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-text-secondary">CPU</dt>
+                    <dd class="mt-1 text-lg font-semibold text-text-primary">${rec.cpu}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-text-secondary">RAM</dt>
+                    <dd class="mt-1 text-lg font-semibold text-text-primary">${rec.ram}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-text-secondary">Almacenamiento</dt>
+                    <dd class="mt-1 text-lg font-semibold text-text-primary">${rec.almacenamiento}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-text-secondary">GPU</dt>
+                    <dd class="mt-1 text-lg font-semibold text-text-primary">${rec.gpu}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-text-secondary">Pantalla</dt>
+                    <dd class="mt-1 text-lg font-semibold text-text-primary">${rec.pantalla}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-text-secondary">Proveedor</dt>
+                    <dd class="mt-1 text-lg font-semibold text-text-primary">${rec.proveedor}</dd>
+                </div>
+                <div>
+                    <dt class="text-sm font-medium text-text-secondary">Garantía</dt>
+                    <dd class="mt-1 text-lg font-semibold text-text-primary">${rec.garantia}</dd>
+                </div>
+                <div class="col-span-2 sm:col-span-3 lg:col-span-4">
+                    <dt class="text-sm font-medium text-text-secondary">Extras</dt>
+                    <dd class="mt-1 text-base text-text-primary">${extrasString}</dd>
+                </div>
+            </dl>
+            <div class="mt-6 pt-4 border-t border-card-border">
+                <p class="text-sm text-text-secondary italic">${rec.justificacion}</p>
+            </div>
+        `;
+        resultadoDiv.innerHTML = html;
+        renderAIPrompt(rec);
+    }
+
+    /**
+     * Genera y renderiza el prompt para la IA.
+     * @param {Object} rec - El objeto de recomendación.
+     */
+    function renderAIPrompt(rec) {
+        const promptTextarea = document.getElementById('aiPromptOutput');
+        if (!promptTextarea) return;
+
+        const extrasString = rec.extras.size > 0 ? `\n- Extras requeridos: ${Array.from(rec.extras).join(', ')}.` : '';
+
+        const prompt = `Actúa como un experto consultor de hardware empresarial en España. Basado en la siguiente configuración de PC recomendada, sugiere 2-3 modelos específicos de equipos o proveedores que encajen bien. Justifica brevemente cada sugerencia.
+
+Configuración base:
+- Tipo de dispositivo: ${rec.dispositivo}
+- CPU: ${rec.cpu}
+- RAM: ${rec.ram}
+- Almacenamiento: ${rec.almacenamiento}
+- GPU: ${rec.gpu}
+- Pantalla: ${rec.pantalla}
+- Garantía: ${rec.garantia}${extrasString}
+
+El tipo de proveedor preferido es "${rec.proveedor}". Si es "OEM", prioriza marcas como HP, Dell, Lenovo. Si es "ODM Teknoservice" o "Indiferente", puedes incluir integradores locales o marcas blancas que ofrezcan buena relación calidad/precio y personalización.`;
+
+        promptTextarea.value = prompt;
+    }
+
+    /**
+     * Copia el contenido del textarea del prompt de IA al portapapeles.
+     */
+    function copyAIPrompt() {
+        const promptTextarea = document.getElementById('aiPromptOutput');
+        const copyButton = document.getElementById('btnCopyPrompt');
+        if (!promptTextarea || !copyButton) return;
+
+        navigator.clipboard.writeText(promptTextarea.value).then(() => {
+            const originalText = copyButton.textContent;
+            copyButton.textContent = '¡Copiado!';
+            setTimeout(() => {
+                copyButton.textContent = originalText;
+            }, 2000);
+        }).catch(err => {
+            console.error('Error al copiar el prompt: ', err);
+            alert('No se pudo copiar el texto.');
+        });
+    }
+
+    /**
+     * Orquesta la obtención de valores, la generación de la recomendación y el renderizado.
+     */
+    function generateAndRenderRecommendation() {
+        const values = getFormValues();
+        const recommendation = generateRecommendation(values);
+        renderRecommendation(recommendation);
+    }
+
+    /**
+     * Reinicia todos los selects del formulario a su primera opción ("No especificado").
+     */
+    function resetForm() {
+        const form = document.getElementById('recommendationForm');
+        if (form) {
+            form.querySelectorAll('select').forEach(select => {
+                select.selectedIndex = 0;
+            });
+            form.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+
+    // Punto de entrada del script
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
+
+</body>
+</html>
